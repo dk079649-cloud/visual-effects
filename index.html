@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#f5f5f7">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Visual">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-192.png">
+<title>Visual Effects</title>
+<style>
+:root{color-scheme:light;--bg:#f5f5f7;--panel:rgba(255,255,255,.78);--ink:#1d1d1f;--muted:#86868b;--blue:#007aff;--line:rgba(0,0,0,.07)}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"SF Pro Display","Segoe UI",sans-serif;min-height:100vh}
+header{padding:calc(20px + env(safe-area-inset-top)) 22px 14px;display:flex;align-items:center;justify-content:space-between;max-width:1100px;margin:auto}
+.brand{font-size:23px;font-weight:700;letter-spacing:-.7px}.sub{color:var(--muted);font-size:13px;margin-top:3px}
+.pill{border:0;background:#e8e8ed;color:#333;border-radius:20px;padding:10px 14px;font-weight:600}
+main{max-width:1100px;margin:auto;padding:8px 18px 34px}
+.preview{height:min(53vh,520px);min-height:300px;border-radius:28px;overflow:hidden;position:relative;background:radial-gradient(circle at 50% 40%,#29354b,#0b0e16 72%);box-shadow:0 18px 50px #18243a20}
+canvas{width:100%;height:100%;display:block;touch-action:pan-y}
+.preview-label{position:absolute;left:20px;bottom:18px;color:#fff;text-shadow:0 1px 8px #0008;font-size:13px;letter-spacing:.2px;pointer-events:none}
+.preview-top{position:absolute;right:14px;top:14px;display:flex;gap:8px}
+.glass{border:1px solid #ffffff35;background:#ffffff20;color:white;backdrop-filter:blur(16px);border-radius:18px;padding:9px 12px;font-size:12px}
+.section-head{display:flex;align-items:center;justify-content:space-between;margin:24px 4px 12px}.section-head h2{font-size:18px;letter-spacing:-.3px;margin:0}.hint{font-size:12px;color:var(--muted)}
+.effects{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.effect{border:1px solid var(--line);background:var(--panel);border-radius:18px;padding:14px 8px;min-height:90px;text-align:center;color:var(--ink);font:inherit;cursor:pointer;box-shadow:0 2px 8px #00000005;transition:.18s}
+.effect:active{transform:scale(.97)}.effect.active{background:#e8f2ff;border:1px solid #9ac8ff;color:#0066cc}
+.emoji{font-size:24px;display:block;margin-bottom:8px}.effect span:last-child{font-size:12px;font-weight:600}
+.controls{margin-top:20px;background:var(--panel);border:1px solid var(--line);border-radius:22px;padding:18px}
+.control{display:grid;grid-template-columns:100px 1fr 38px;align-items:center;gap:12px;margin:12px 0;font-size:13px}.control output{text-align:right;color:var(--muted);font-variant-numeric:tabular-nums}
+input[type=range]{width:100%;accent-color:var(--blue)}
+.bottom{display:flex;gap:10px;margin-top:18px}.primary,.secondary{border:0;border-radius:16px;padding:14px 16px;font-weight:650;font-size:14px;flex:1}.primary{background:var(--blue);color:white}.secondary{background:#e8e8ed;color:#222}
+.note{font-size:12px;color:var(--muted);line-height:1.5;margin:16px 4px 0}
+@media(max-width:520px){.effects{grid-template-columns:repeat(3,minmax(0,1fr))}.preview{min-height:280px;height:42vh}.control{grid-template-columns:82px 1fr 34px}}
+</style>
+</head>
+<body>
+<header><div><div class="brand">Visual Effects</div><div class="sub">Атмосфера на твоём экране</div></div><button class="pill" id="fullscreen">На весь экран</button></header>
+<main>
+<section class="preview" id="preview">
+<canvas id="scene"></canvas>
+<div class="preview-top"><button class="glass" id="pause">Пауза</button><button class="glass" id="random">Случайный</button></div>
+<div class="preview-label" id="caption">Частицы · живой фон</div>
+</section>
+<div class="section-head"><h2>Эффекты</h2><span class="hint">Можно включить несколько</span></div>
+<div class="effects" id="effects">
+<button class="effect active" data-effect="particles"><span class="emoji">✦</span><span>Частицы</span></button>
+<button class="effect" data-effect="lightning"><span class="emoji">ϟ</span><span>Молнии</span></button>
+<button class="effect" data-effect="stars"><span class="emoji">✧</span><span>Звёзды</span></button>
+<button class="effect" data-effect="waves"><span class="emoji">〰</span><span>Жидкие волны</span></button>
+<button class="effect" data-effect="snow"><span class="emoji">❄</span><span>Снег</span></button>
+<button class="effect" data-effect="rain"><span class="emoji">╱</span><span>Дождь</span></button>
+<button class="effect" data-effect="rings"><span class="emoji">◎</span><span>Энергокольца</span></button>
+</div>
+<section class="controls">
+<div class="section-head" style="margin:0 0 8px"><h2>Настройки</h2><span class="hint">В реальном времени</span></div>
+<label class="control">Интенсивность<input id="intensity" type="range" min="1" max="100" value="55"><output id="iv">55%</output></label>
+<label class="control">Скорость<input id="speed" type="range" min="1" max="100" value="45"><output id="sv">45%</output></label>
+<label class="control">Яркость<input id="brightness" type="range" min="10" max="100" value="80"><output id="bv">80%</output></label>
+<div class="bottom"><button class="secondary" id="clear">Сбросить</button><button class="primary" id="save">Сохранить настройки</button></div>
+</section>
+<p class="note">Это интерактивная сцена внутри приложения. iPadOS не разрешает сторонним PWA рисовать анимацию поверх всех значков домашнего экрана. Можно открыть сцену на весь экран или добавить приложение на экран «Домой».</p>
+</main>
+<script>
+const canvas=document.getElementById('scene'),ctx=canvas.getContext('2d'),preview=document.getElementById('preview');
+let w=0,h=0,dpr=1,t=0,paused=false;
+const active=new Set(['particles']);
+const cfg={intensity:55,speed:45,brightness:80};
+let particles=[],drops=[],stars=[],rings=[],bolts=[];
+const rand=(a,b)=>Math.random()*(b-a)+a;
+function resize(){const r=preview.getBoundingClientRect();dpr=Math.min(devicePixelRatio||1,2);w=r.width;h=r.height;canvas.width=w*dpr;canvas.height=h*dpr;ctx.setTransform(dpr,0,0,dpr,0,0);seed()}
+function seed(){particles=Array.from({length:180},()=>({x:rand(0,w),y:rand(0,h),r:rand(.5,2.4),a:rand(.2,.9),vx:rand(-.25,.25),vy:rand(-.25,.25)}));drops=Array.from({length:240},()=>({x:rand(0,w),y:rand(0,h),l:rand(8,24),v:rand(2,7)}));stars=Array.from({length:130},()=>({x:rand(0,w),y:rand(0,h),r:rand(.4,1.8),p:rand(0,6)}));rings=[];bolts=[]}
+function bg(){let g=ctx.createRadialGradient(w*.52,h*.42,10,w*.5,h*.5,Math.max(w,h)*.8);g.addColorStop(0,'#34445f');g.addColorStop(.55,'#151d2b');g.addColorStop(1,'#080b12');ctx.fillStyle=g;ctx.fillRect(0,0,w,h)}
+function drawParticles(){const n=cfg.intensity/55;ctx.save();particles.forEach(p=>{p.x+=p.vx*cfg.speed/45;p.y+=p.vy*cfg.speed/45;if(p.x<0||p.x>w)p.vx*=-1;if(p.y<0||p.y>h)p.vy*=-1;ctx.globalAlpha=p.a*cfg.brightness/80;ctx.fillStyle='#d9edff';ctx.shadowBlur=12;ctx.shadowColor='#9acbff';ctx.beginPath();ctx.arc(p.x,p.y,p.r*n,0,Math.PI*2);ctx.fill()});ctx.restore()}
+function drawStars(){ctx.save();stars.forEach(s=>{let a=(.25+.75*(Math.sin(t*.025+s.p)+1)/2)*cfg.brightness/100;ctx.globalAlpha=a;ctx.fillStyle='#fff';ctx.beginPath();ctx.arc(s.x,s.y,s.r,0,Math.PI*2);ctx.fill()});ctx.restore()}
+function drawRain(){ctx.save();ctx.strokeStyle='#a9d8ff';ctx.lineWidth=1;ctx.globalAlpha=.48*cfg.brightness/100;drops.forEach(d=>{d.y+=d.v*cfg.speed/45;if(d.y>h+30){d.y=-30;d.x=rand(0,w)}ctx.beginPath();ctx.moveTo(d.x,d.y);ctx.lineTo(d.x-4,d.y+d.l);ctx.stroke()});ctx.restore()}
+function drawSnow(){ctx.save();ctx.fillStyle='#fff';ctx.shadowBlur=7;ctx.shadowColor='#d9f1ff';drops.forEach((d,i)=>{d.y+=(.45+d.v*.16)*cfg.speed/45;d.x+=Math.sin(t*.01+i)*.35;if(d.y>h+5){d.y=-5;d.x=rand(0,w)}ctx.globalAlpha=.45*cfg.brightness/100;ctx.beginPath();ctx.arc(d.x,d.y,d.l*.09,0,7);ctx.fill()});ctx.restore()}
+function drawWaves(){ctx.save();for(let j=0;j<4;j++){ctx.beginPath();for(let x=0;x<=w;x+=5){let y=h*(.52+j*.075)+Math.sin(x*.009+t*.012+j)*18+Math.sin(x*.018-t*.008+j*2)*8;x===0?ctx.moveTo(x,y):ctx.lineTo(x,y)}ctx.lineWidth=2;ctx.strokeStyle=['#7dd3fc','#93c5fd','#a5b4fc','#c4b5fd'][j];ctx.globalAlpha=.22*cfg.brightness/100;ctx.shadowBlur=18;ctx.shadowColor=ctx.strokeStyle;ctx.stroke()}ctx.restore()}
+function drawRings(){ctx.save();let cx=w/2,cy=h/2;for(let i=0;i<5;i++){let r=35+i*24+Math.sin(t*.025+i)*5;ctx.beginPath();ctx.ellipse(cx,cy,r*1.35,r*.55,t*.002+i*.3,0,Math.PI*2);ctx.strokeStyle=i%2?'#9ccfff':'#c6b5ff';ctx.globalAlpha=.35*cfg.brightness/100;ctx.lineWidth=1.5;ctx.shadowBlur=16;ctx.shadowColor=ctx.strokeStyle;ctx.stroke()}ctx.restore()}
+function lightning(){if(Math.random()<.018*cfg.intensity/55){let x=rand(w*.15,w*.85),y=0,pts=[[x,y]];for(let i=0;i<9;i++){x+=rand(-28,28);y+=h/9;pts.push([x,y])}bolts.push({pts,life:5})}ctx.save();bolts.forEach(b=>{ctx.beginPath();b.pts.forEach((p,i)=>i?ctx.lineTo(...p):ctx.moveTo(...p));ctx.strokeStyle='#d8f1ff';ctx.lineWidth=2;ctx.shadowBlur=18;ctx.shadowColor='#73baff';ctx.globalAlpha=b.life/5;ctx.stroke();b.life--});bolts=bolts.filter(b=>b.life>0);ctx.restore()}
+function frame(){requestAnimationFrame(frame);if(paused)return;t++;bg();if(active.has('waves'))drawWaves();if(active.has('particles'))drawParticles();if(active.has('stars'))drawStars();if(active.has('rain'))drawRain();if(active.has('snow'))drawSnow();if(active.has('rings'))drawRings();if(active.has('lightning'))lightning()}
+function updateCaption(){const names={particles:'Частицы',lightning:'Молнии',stars:'Звёзды',waves:'Жидкие волны',snow:'Снег',rain:'Дождь',rings:'Энергетические кольца'};document.getElementById('caption').textContent=[...active].map(x=>names[x]).join(' · ')||'Выбери эффект'}
+document.querySelectorAll('.effect').forEach(b=>b.addEventListener('click',()=>{let e=b.dataset.effect;if(active.has(e)){active.delete(e);b.classList.remove('active')}else{active.add(e);b.classList.add('active')}updateCaption()}));
+function range(id,key,out){let el=document.getElementById(id);el.addEventListener('input',()=>{cfg[key]=+el.value;document.getElementById(out).textContent=el.value+'%'})}
+range('intensity','intensity','iv');range('speed','speed','sv');range('brightness','brightness','bv');
+document.getElementById('pause').onclick=e=>{paused=!paused;e.target.textContent=paused?'Продолжить':'Пауза'};
+document.getElementById('random').onclick=()=>{document.querySelectorAll('.effect').forEach(b=>{let on=Math.random()>.48;b.classList.toggle('active',on);on?active.add(b.dataset.effect):active.delete(b.dataset.effect)});updateCaption()};
+document.getElementById('clear').onclick=()=>{active.clear();document.querySelectorAll('.effect').forEach(b=>b.classList.remove('active'));['intensity','speed','brightness'].forEach((id,i)=>{let v=[55,45,80][i];document.getElementById(id).value=v;cfg[['intensity','speed','brightness'][i]]=v;document.getElementById(['iv','sv','bv'][i]).textContent=v+'%'});updateCaption()};
+document.getElementById('save').onclick=()=>{localStorage.setItem('visual-settings',JSON.stringify({active:[...active],cfg}));let b=document.getElementById('save');b.textContent='Сохранено ✓';setTimeout(()=>b.textContent='Сохранить настройки',1300)};
+try{let s=JSON.parse(localStorage.getItem('visual-settings'));if(s){Object.assign(cfg,s.cfg||{});active.clear();(s.active||[]).forEach(x=>active.add(x));document.querySelectorAll('.effect').forEach(b=>b.classList.toggle('active',active.has(b.dataset.effect)));['intensity','speed','brightness'].forEach((id,i)=>{let k=['intensity','speed','brightness'][i],v=cfg[k];document.getElementById(id).value=v;document.getElementById(['iv','sv','bv'][i]).textContent=v+'%'})}}catch(e){}
+document.getElementById('fullscreen').onclick=async()=>{try{if(!document.fullscreenElement)await preview.requestFullscreen();else await document.exitFullscreen()}catch(e){alert('Полноэкранный режим недоступен в этом браузере.')}};
+window.addEventListener('resize',resize);resize();updateCaption();frame();
+if('serviceWorker'in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));
+</script>
+</body></html>
